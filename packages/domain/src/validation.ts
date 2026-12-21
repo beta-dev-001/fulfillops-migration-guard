@@ -36,7 +36,12 @@ export function parseOrder(value: unknown): CreateOrderInput {
   };
 }
 export function pageParams(query: URLSearchParams): { limit: number; offset: number } {
-  const limit = query.has('limit') ? Number(query.get('limit')) : 50;
-  const offset = query.has('offset') ? Number(query.get('offset')) : 0;
-  return { limit: integer(limit, 'limit', 1, 100), offset: integer(offset, 'offset', 0, 1000000) };
+  const parse = (field: string, fallback: number, min: number, max: number) => {
+    const values = query.getAll(field);
+    if (!values.length) return fallback;
+    requireCondition(values.length === 1 && /^[0-9]+$/.test(values[0]),
+      'INVALID_INPUT', field + ' must be a single decimal integer');
+    return integer(Number(values[0]), field, min, max);
+  };
+  return { limit: parse('limit', 50, 1, 100), offset: parse('offset', 0, 0, 1000000) };
 }

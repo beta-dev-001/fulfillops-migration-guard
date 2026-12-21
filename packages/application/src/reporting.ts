@@ -4,7 +4,7 @@ export function overview(ctx: Context) {
   const statuses=ctx.db.all('SELECT status,count(*) count FROM orders WHERE tenant_id=? GROUP BY status',tenant);
   const inventory=ctx.db.one('SELECT COALESCE(sum(on_hand),0) on_hand,COALESCE(sum(reserved),0) reserved,COALESCE(sum(on_hand-reserved),0) available FROM inventory WHERE tenant_id=?',tenant);
   const jobs=ctx.db.all('SELECT status,count(*) count FROM outbox WHERE tenant_id=? GROUP BY status',tenant);
-  const attention=ctx.db.all('SELECT warehouse_id,sku,on_hand-reserved available FROM inventory WHERE tenant_id=? ORDER BY available,sku LIMIT 5',tenant);
+  const attention=ctx.db.all('SELECT warehouse_id,sku,on_hand,reserved,on_hand-reserved available FROM inventory WHERE tenant_id=? ORDER BY available,sku,warehouse_id LIMIT 5',tenant);
   return {orders:Object.fromEntries(statuses.map(x=>[x.status,x.count])),inventory,jobs:Object.fromEntries(jobs.map(x=>[x.status,x.count])),attention};
 }
 export function auditTrail(ctx: Context, limit=50) {

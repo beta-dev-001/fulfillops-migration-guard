@@ -80,3 +80,9 @@ Inventory attention shows the five lowest available balances. Each row exposes
 physical stock (`on_hand`), reservations (`reserved`) and available stock.
 For equally available balances, order by SKU and then warehouse ID so a tied
 balance has a predictable position. Rows remain restricted to the active tenant.
+
+### Worker release incident
+Compare failed job timestamps with the 60-second maximum backoff and use the
+30-second default lease when assessing premature reclaim. Inspect updated_at
+and lease_until through the jobs endpoint; no lease tokens should be exposed.
+Revert the experimental timing changes without removing the new diagnostics.

@@ -10,7 +10,7 @@ import { listOrders,getOrder,createOrder,allocateOrder,cancelOrder } from '../..
 import { listShipments,getShipment,createShipment,advanceShipment,cancelShipment } from '../../../packages/application/src/shipments.ts';
 import { authorizeReturn,getReturn,receiveReturn } from '../../../packages/application/src/returns.ts';
 import { requeueDeadJob } from '../../../packages/application/src/jobs.ts';
-import { overview,auditTrail,listActivity,listJobs } from '../../../packages/application/src/reporting.ts';
+import { overview,auditTrail,listActivity,listJobs,reservationReconciliation } from '../../../packages/application/src/reporting.ts';
 import { pageParams,record,nonEmpty,sku } from '../../../packages/domain/src/validation.ts';
 import { DomainError,notFound,requireCondition } from '../../../packages/domain/src/errors.ts';
 import type { ShipmentStatus } from '../../../packages/domain/src/types.ts';
@@ -59,6 +59,10 @@ export async function routeApi(db: Database,req: IncomingMessage,res: ServerResp
     }
   }
   if(method==='GET'&&p.length===3) {
+    if(p[1]==='inventory'&&p[2]==='reconciliation') {
+      const warehouse=url.searchParams.get('warehouse')??undefined;
+      return json(res,200,reservationReconciliation(ctx,warehouse));
+    }
     if(p[1]==='orders') return json(res,200,getOrder(ctx,p[2]));
     if(p[1]==='shipments') return json(res,200,getShipment(ctx,p[2]));
     if(p[1]==='receiving') return json(res,200,getPurchaseOrder(ctx,p[2]));

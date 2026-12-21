@@ -75,3 +75,9 @@ a receipt belongs to the authenticated tenant, and viewer accounts may read it.
 
 POST /jobs/:id/requeue with a nonempty reason and Idempotency-Key.
 Only operators may recover their tenant's dead jobs; replay returns the original receipt.
+
+### Reservation reconciliation
+GET /api/inventory/reconciliation?warehouse=NS-EAST (warehouse optional).
+Returns checked, mismatches, overstated and understated counts.
+Delta is recorded reserved stock minus active reservation quantity.
+Read-only; accessible to authenticated operators and viewers.

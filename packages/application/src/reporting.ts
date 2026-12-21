@@ -28,10 +28,19 @@ export function reservationReconciliation(ctx: Context, warehouse?: string) {
       ON r.tenant_id=i.tenant_id
       AND r.warehouse_id=i.warehouse_id
       AND r.sku=i.sku
+      AND r.status='ACTIVE'
     WHERE i.tenant_id=?
       AND (? IS NULL OR i.warehouse_id=?)
     GROUP BY i.warehouse_id,i.sku,i.reserved
     ORDER BY i.warehouse_id,i.sku
   `,tenant,warehouse??null,warehouse??null);
-  return {checked:rows.length,mismatches:rows,overstated:0,understated:0};
+  const mismatches = rows
+    .filter(r => r.recorded !== r.expected)
+    .map(r => ({...r,delta:r.recorded-r.expected}));
+  return {
+    checked:rows.length,
+    mismatches,
+    overstated:mismatches.filter(r => r.delta > 0).length,
+    understated:mismatches.filter(r => r.delta < 0).length
+  };
 }

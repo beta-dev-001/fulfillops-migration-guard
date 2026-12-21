@@ -134,6 +134,17 @@
       "skipFiles": [
         "<node_internals>/**"
       ]
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "FUL-110: Inspect cancellation",
+      "program": "${workspaceFolder}/scripts/cancellation-lab.ts",
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
     }
   ]
 }

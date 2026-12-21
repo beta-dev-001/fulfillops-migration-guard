@@ -8,10 +8,11 @@ const orderTransitions: Record<OrderStatus, OrderStatus[]> = {
   CANCELLED: []
 };
 const shipmentTransitions: Record<ShipmentStatus, ShipmentStatus[]> = {
-  QUEUED: ['PACKED'],
+  QUEUED: ['PACKED', 'CANCELLED'],
   PACKED: ['DISPATCHED'],
   DISPATCHED: ['DELIVERED'],
-  DELIVERED: []
+  DELIVERED: [],
+  CANCELLED: []
 };
 export function assertOrderTransition(from: OrderStatus, to: OrderStatus): void {
   if (!orderTransitions[from]?.includes(to)) throw new DomainError('INVALID_ORDER_STATE', 'Cannot move order from ' + from + ' to ' + to, 409);

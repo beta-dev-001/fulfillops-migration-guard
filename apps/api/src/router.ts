@@ -7,7 +7,7 @@ import { listPurchaseOrders,getPurchaseOrder,createPurchaseOrder,receivePurchase
 import { listWarehouses,listProducts } from '../../../packages/application/src/catalog.ts';
 import { listInventory,adjustInventory,transferStock,getTransfer,listTransfers } from '../../../packages/application/src/inventory.ts';
 import { listOrders,getOrder,createOrder,allocateOrder,cancelOrder } from '../../../packages/application/src/orders.ts';
-import { listShipments,getShipment,createShipment,advanceShipment } from '../../../packages/application/src/shipments.ts';
+import { listShipments,getShipment,createShipment,advanceShipment,cancelShipment } from '../../../packages/application/src/shipments.ts';
 import { authorizeReturn,getReturn,receiveReturn } from '../../../packages/application/src/returns.ts';
 import { requeueDeadJob } from '../../../packages/application/src/jobs.ts';
 import { overview,auditTrail,listActivity,listJobs } from '../../../packages/application/src/reporting.ts';

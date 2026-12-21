@@ -50,3 +50,35 @@ export function advanceShipment(ctx: Context,id: string,target: ShipmentStatus,t
     return getShipment(ctx,id);
   });
 }
+
+// Cancellation is a separate operation from dispatch and keeps shipment history.
+export function cancelShipment(ctx: Context,id: string,key?: string) {
+  requireCondition(key,'INVALID_KEY','Cancellation requires an idempotency key');
+  return idempotent(ctx,'shipments.cancel',key,{id},()=>{
+    const shipment=getShipment(ctx,id);
+    assertShipmentTransition(shipment.status,'CANCELLED');
+    const order=getOrder(ctx,shipment.order_id);
+    assertOrderTransition(order.status,'CANCELLED');
+    const tenant=ctx.actor.tenantId;
+    const reservations=ctx.db.all(
+      "SELECT * FROM reservations WHERE tenant_id=? AND order_id=? AND status='ACTIVE' ORDER BY sku",
+      tenant,order.id);
+    requireCondition(reservations.length===order.lines.length &&
+      order.lines.every(line=>reservations.some(r=>r.warehouse_id===order.warehouse_id &&
+        r.sku===line.sku && r.quantity===line.quantity)),
+      'STOCK_INVARIANT','Active reservations do not match order lines',409);
+    // Draft reused the dispatch stock-finalization behavior; review the compensation.
+    for(const r of reservations) finalizeStock(ctx,r.warehouse_id,r.sku,r.quantity,true);
+    ctx.db.run("UPDATE reservations SET status='CONSUMED' WHERE tenant_id=? AND order_id=? AND status='ACTIVE'",tenant,order.id);
+    const now=ctx.now().toISOString();
+    ctx.db.run("UPDATE orders SET status='CANCELLED',updated_at=? WHERE tenant_id=? AND id=?",now,tenant,order.id);
+    ctx.db.run("UPDATE shipments SET status='CANCELLED',updated_at=? WHERE tenant_id=? AND id=?",now,tenant,id);
+    const details={orderId:order.id,shipmentId:id,
+      releasedUnits:reservations.reduce((sum,r)=>sum+r.quantity,0)};
+    audit(ctx,'order.cancelled',order.id,details);
+    publish(ctx,'order.cancelled',order.id,details);
+    audit(ctx,'shipment.cancelled',id,details);
+    publish(ctx,'shipment.cancelled',id,details);
+    return getShipment(ctx,id);
+  });
+}

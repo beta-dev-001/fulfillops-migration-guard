@@ -1,5 +1,5 @@
 export type OrderStatus = 'PENDING' | 'ALLOCATED' | 'SHIPPED' | 'CANCELLED';
-export type ShipmentStatus = 'QUEUED' | 'PACKED' | 'DISPATCHED' | 'DELIVERED';
+export type ShipmentStatus = 'QUEUED' | 'PACKED' | 'DISPATCHED' | 'DELIVERED' | 'CANCELLED';
 export type JobStatus = 'PENDING' | 'RUNNING' | 'DONE' | 'DEAD';
 export type Role = 'operator' | 'viewer';
 export type Actor = { tenantId: string; actorId: string; role: Role };

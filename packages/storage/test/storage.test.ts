@@ -8,7 +8,8 @@ test('runs migrations and seeds both tenants', () => {
     seedCatalog(db); seedCatalog(db);
     assert.equal(db.one('SELECT count(*) n FROM tenants').n,2);
     assert.equal(db.one('SELECT count(*) n FROM inventory').n,36);
-    assert.equal(db.one('SELECT count(*) n FROM schema_migrations').n,4);
+    assert.equal(db.one('SELECT count(*) n FROM schema_migrations').n,5);
+    assert.ok(db.one("SELECT name FROM schema_migrations WHERE name='005-shipment-cancellation.sql'"));
   } finally { db.close(); }
 });
 test('transactions roll back all writes', () => {

@@ -145,6 +145,17 @@
       "skipFiles": [
         "<node_internals>/**"
       ]
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "FUL-113: Inspect reconciliation",
+      "program": "${workspaceFolder}/scripts/reconciliation-lab.ts",
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "skipFiles": [
+        "<node_internals>/**"
+      ]
     }
   ]
 }

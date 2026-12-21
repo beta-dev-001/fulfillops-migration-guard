@@ -16,3 +16,22 @@ export function listActivity(ctx: Context) {
 export function listJobs(ctx: Context) {
   return ctx.db.all('SELECT id,topic,aggregate_id,status,attempts,max_attempts,last_error,available_at,created_at FROM outbox WHERE tenant_id=? ORDER BY created_at DESC,id LIMIT 100',ctx.actor.tenantId);
 }
+
+// Reservation reconciliation is a diagnostic report, never a repair.
+export function reservationReconciliation(ctx: Context, warehouse?: string) {
+  const tenant = ctx.actor.tenantId;
+  const rows = ctx.db.all(`
+    SELECT i.warehouse_id AS warehouseId, i.sku, i.reserved AS recorded,
+           COALESCE(SUM(r.quantity),0) AS expected
+    FROM inventory i
+    LEFT JOIN reservations r
+      ON r.tenant_id=i.tenant_id
+      AND r.warehouse_id=i.warehouse_id
+      AND r.sku=i.sku
+    WHERE i.tenant_id=?
+      AND (? IS NULL OR i.warehouse_id=?)
+    GROUP BY i.warehouse_id,i.sku,i.reserved
+    ORDER BY i.warehouse_id,i.sku
+  `,tenant,warehouse??null,warehouse??null);
+  return {checked:rows.length,mismatches:rows,overstated:0,understated:0};
+}

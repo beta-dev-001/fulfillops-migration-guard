@@ -8,7 +8,11 @@ permissions:
   contents: read
 jobs:
   upgrade:
-    name: Upgrade from 004
+    name: Upgrade from ${{ matrix.legacy }}
+    strategy:
+      fail-fast: false
+      matrix:
+        legacy: ['001', '003', '004']
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,11 +23,11 @@ jobs:
           node-version: '24'
       - name: Exercise persisted database upgrade
         env:
-          UPGRADE_FROM: '004'
+          UPGRADE_FROM: ${{ matrix.legacy }}
         run: node scripts/ci/upgrade-probe.ts
       - uses: actions/upload-artifact@v4
         with:
-          name: upgrade-004
+          name: upgrade-${{ matrix.legacy }}
           path: upgrade-report/report.json
           if-no-files-found: error
           retention-days: 7

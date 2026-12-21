@@ -68,8 +68,8 @@ export function cancelShipment(ctx: Context,id: string,key?: string) {
         r.sku===line.sku && r.quantity===line.quantity)),
       'STOCK_INVARIANT','Active reservations do not match order lines',409);
     // Draft reused the dispatch stock-finalization behavior; review the compensation.
-    for(const r of reservations) finalizeStock(ctx,r.warehouse_id,r.sku,r.quantity,true);
-    ctx.db.run("UPDATE reservations SET status='CONSUMED' WHERE tenant_id=? AND order_id=? AND status='ACTIVE'",tenant,order.id);
+    for(const r of reservations) finalizeStock(ctx,r.warehouse_id,r.sku,r.quantity,false);
+    ctx.db.run("UPDATE reservations SET status='RELEASED' WHERE tenant_id=? AND order_id=? AND status='ACTIVE'",tenant,order.id);
     const now=ctx.now().toISOString();
     ctx.db.run("UPDATE orders SET status='CANCELLED',updated_at=? WHERE tenant_id=? AND id=?",now,tenant,order.id);
     ctx.db.run("UPDATE shipments SET status='CANCELLED',updated_at=? WHERE tenant_id=? AND id=?",now,tenant,id);

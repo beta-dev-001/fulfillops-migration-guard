@@ -9,7 +9,7 @@ const orderTransitions: Record<OrderStatus, OrderStatus[]> = {
 };
 const shipmentTransitions: Record<ShipmentStatus, ShipmentStatus[]> = {
   QUEUED: ['PACKED', 'CANCELLED'],
-  PACKED: ['DISPATCHED'],
+  PACKED: ['DISPATCHED', 'CANCELLED'],
   DISPATCHED: ['DELIVERED'],
   DELIVERED: [],
   CANCELLED: []

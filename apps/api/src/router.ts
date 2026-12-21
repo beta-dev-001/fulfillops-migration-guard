@@ -86,6 +86,8 @@ export async function routeApi(db: Database,req: IncomingMessage,res: ServerResp
       const body=record(await readJson(req));
       return json(res,201,createShipment(ctx,nonEmpty(body.orderId,'orderId'),body.carrier,key));
     }
+    if(p[1]==='shipments'&&p.length===4&&p[3]==='cancel')
+      return json(res,200,cancelShipment(ctx,p[2],key));
     if(p[1]==='shipments'&&p.length===4&&p[3]==='advance') {
       const body=record(await readJson(req));
       return json(res,200,advanceShipment(ctx,p[2],body.status as ShipmentStatus,body.trackingRef,key));

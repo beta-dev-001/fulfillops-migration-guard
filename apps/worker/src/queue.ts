@@ -3,7 +3,7 @@ import type { Database } from '../../../packages/storage/src/database.ts';
 import type { Job } from '../../../packages/domain/src/types.ts';
 import { nextAttemptAt } from '../../../packages/domain/src/retry.ts';
 
-export function claimJob(db: Database, now = new Date(), leaseMs = 5000): Job | undefined {
+export function claimJob(db: Database, now = new Date(), leaseMs = 30000): Job | undefined {
   return db.transaction(() => {
     const time=now.toISOString();
     db.run("UPDATE outbox SET status='DEAD',lease_token=NULL,lease_until=NULL,last_error='Lease expired after final attempt',updated_at=? WHERE status='RUNNING' AND lease_until<=? AND attempts>=max_attempts",time,time);

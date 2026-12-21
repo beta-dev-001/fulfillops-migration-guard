@@ -69,3 +69,14 @@ endpoints to investigate discrepancies without modifying reservations.
 CI jobs use contents: read and disable persisted checkout credentials.
 The Workflow policy check validates these rules before merging changes.
 Publishing workflows require separate review and a dedicated policy.
+
+### Pagination and inventory attention
+
+Use one decimal integer per pagination field: for example
+`?limit=20&offset=0`. A duplicate field, blank value, exponent or hexadecimal
+value is invalid. Limits remain 1–100; offsets remain 0–1,000,000.
+
+Inventory attention shows the five lowest available balances. Each row exposes
+physical stock (`on_hand`), reservations (`reserved`) and available stock.
+For equally available balances, order by SKU and then warehouse ID so a tied
+balance has a predictable position. Rows remain restricted to the active tenant.

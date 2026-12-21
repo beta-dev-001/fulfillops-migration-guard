@@ -14,7 +14,7 @@ export function listActivity(ctx: Context) {
   return ctx.db.all('SELECT * FROM activity WHERE tenant_id=? ORDER BY created_at DESC,id LIMIT 100',ctx.actor.tenantId);
 }
 export function listJobs(ctx: Context) {
-  return ctx.db.all('SELECT id,topic,aggregate_id,status,attempts,max_attempts,last_error,available_at,created_at FROM outbox WHERE tenant_id=? ORDER BY created_at DESC,id LIMIT 100',ctx.actor.tenantId);
+  return ctx.db.all('SELECT id,topic,aggregate_id,status,attempts,max_attempts,last_error,available_at,created_at,updated_at,lease_until FROM outbox WHERE tenant_id=? ORDER BY created_at DESC,id LIMIT 100',ctx.actor.tenantId);
 }
 
 // Reservation reconciliation is a diagnostic report, never a repair.

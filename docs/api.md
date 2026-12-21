@@ -81,3 +81,7 @@ GET /api/inventory/reconciliation?warehouse=NS-EAST (warehouse optional).
 Returns checked, mismatches, overstated and understated counts.
 Delta is recorded reserved stock minus active reservation quantity.
 Read-only; accessible to authenticated operators and viewers.
+
+### Outbox timing fields
+GET /api/jobs includes updated_at and lease_until for operational triage.
+The private lease token is deliberately excluded from the response.

@@ -42,4 +42,3 @@ CREATE TABLE shipments (
 );
 CREATE INDEX orders_tenant_status ON orders(tenant_id,status,created_at);
 CREATE INDEX shipments_tenant_status ON shipments(tenant_id,status,created_at);
--- FUL-115 negative control

@@ -13,9 +13,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - name: Guard regression tests
         run: node --test scripts/ci/migration-guard.test.ts
+      - name: Check migration history
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci/migration-guard.ts "$BASE_SHA" HEAD
